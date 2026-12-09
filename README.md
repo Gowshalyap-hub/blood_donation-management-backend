@@ -78,7 +78,13 @@ The API listens on `http://localhost:5000`. Check `GET /api/health` for server a
    ```
    Put the output only in `.env`. Never commit or share it.
 4. **Cloudinary (`CLOUDINARY_*`)**: sign in at [Cloudinary Console](https://console.cloudinary.com/). Find the cloud name and API key/secret on the Console dashboard or under **Settings → API Keys**. Copy them into `.env` only when you want image uploads. Do not share the API secret. All non-image APIs work while these values are blank.
-5. **CORS (`CLIENT_URL`)**: set the exact origin of the frontend when needed, such as `http://localhost:5173`. Multiple origins can be comma-separated. CORS configuration does not connect the frontend to this backend.
+5. **CORS (`CLIENT_URL`)**: set the exact origin of the frontend when needed, such as `http://localhost:5173` or `http://127.0.0.1:5173`. Multiple origins can be comma-separated. CORS configuration does not connect the frontend to this backend.
+
+For a deployed frontend, deploy this API to a public HTTPS host as well. In the frontend's Vercel project settings, set `VITE_API_URL` to the backend's public URL ending in `/api` (for example, `https://your-api-host.example/api`), then redeploy the frontend. Set `CLIENT_URL` in the backend deployment to the frontend's exact origin, such as `https://blood-donation-management-frontend.vercel.app`. A deployed site cannot call an API at `localhost` or `127.0.0.1`; those addresses refer to each visitor's own device, and CORS cannot make them publicly reachable.
+
+### Deploy the API to Render
+
+The repository-root `render.yaml` defines the API service. Create a Render Blueprint from the repository, then set `MONGO_URI` in the service environment to your MongoDB connection string. Render generates `JWT_SECRET` and sets `CLIENT_URL` to the deployed Vercel frontend. After the API deploys, copy its HTTPS URL and set `VITE_API_URL` in Vercel to `<API-URL>/api`, then redeploy the frontend.
 
 `.env` is ignored by `.gitignore`. `.env.example` contains descriptive placeholders only; it is not a source of real credentials.
 
@@ -290,7 +296,7 @@ docker compose down
 
 - **Missing config on startup**: fill `MONGO_URI` and `JWT_SECRET` in `blood_backend/.env`. The API refuses to listen without them.
 - **MongoDB server selection timeout**: confirm the URI, Atlas database user's credentials, IP access list, network connectivity, and database name.
-- **CORS rejected**: set `CLIENT_URL` to the frontend's exact origin, including scheme and port.
+- **CORS rejected**: set `CLIENT_URL` to the frontend's exact origin, including scheme and port. For local Vite development, include the `localhost` or `127.0.0.1` origin used in the browser.
 - **Image upload returns 503**: configure all three Cloudinary variables. Other endpoints remain available without Cloudinary.
 - **Tests point at development data**: the test command refuses identical test/development database identities. Leave `MONGO_TEST_URI` blank for an isolated in-memory database or provide a dedicated test database.
 - **Docker Compose cannot expand `MONGO_URI`**: set it to `mongodb://mongo:27017/lifelink` in `.env` when using the bundled Mongo service.

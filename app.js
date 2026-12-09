@@ -15,7 +15,13 @@ app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || origins.includes(origin)) return callback(null, true);
+    if (
+      !origin ||
+      origins.includes(origin) ||
+      /^https:\/\/blood-donation-management-frontend(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin)
+    ) {
+      return callback(null, true);
+    }
     return callback(new AppError("This origin is not allowed by the API CORS policy.", 403));
   },
   credentials: true,
